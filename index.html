@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أبو هواش – مكتبة الخطط التربوية الجاهزة</title>
+<meta name="description" content="خطط يومية وفصلية جاهزة للمعلمين: اختر الدرس ونزّل الخطة باسمك واسم مدرستك.">
+<link rel="stylesheet" href="assets/style.css"><link rel="icon" href="assets/tatreez.svg">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><b>أبو هواش</b><span>مكتبة الخطط التربوية الجاهزة</span></div>
+  <button class="me" id="me" type="button"></button>
+</div><div class="band" aria-hidden="true"></div></header>
+<main class="wrap">
+  <div class="kinds" id="kinds"><button type="button" data-k="day">الخطط اليومية</button><button type="button" data-k="term">الخطط الفصلية</button></div>
+  <div class="cols">
+    <div id="steps"><p>جارٍ فتح المكتبة…</p></div>
+    <section class="sheet" id="sheet" aria-live="polite">
+      <div class="empty" id="empty">اختر من القائمة، وستظهر الخطة هنا جاهزة باسمك.</div>
+      <div id="plan" hidden>
+        <h2 id="title"></h2><p class="where" id="where"></p>
+        <div class="opts">
+          <label><span>الشعبة (اختياري)</span><input id="section" maxlength="12" autocomplete="off"></label>
+          <label id="dayBox"><span>التاريخ (اختياري)</span><input id="day" type="date"></label>
+        </div>
+        <div class="fmt" role="radiogroup" aria-label="صيغة الملف">
+          <label><input type="radio" name="fmt" value="docx" checked>Word قابل للتعديل</label>
+          <label id="pdfOpt"><input type="radio" name="fmt" value="pdf">PDF للطباعة</label>
+        </div>
+        <button class="abu" id="dl" type="button">أبو هواش – تنزيل الخطة</button>
+        <button class="btn quiet" id="unit" type="button" hidden></button>
+        <p class="msg" id="msg" role="status"></p>
+        <div class="pages" id="pages"></div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap">الخطط جاهزة ومعتمدة، ويضيف الموقع بياناتك فقط دون تغيير محتواها.</div></footer>
+<dialog id="reg"><div class="band" aria-hidden="true"></div><form method="dialog" id="regForm" novalidate>
+  <h2>بياناتك مرة واحدة</h2><p>تظهر في كل خطة تنزّلها، ويمكنك تعديلها متى شئت.</p>
+  <label><span>اسم المعلم كما يظهر في الخطة</span><input name="teacher" maxlength="60" autocomplete="name" required></label>
+  <label><span>اسم المدرسة</span><input name="school" maxlength="80" autocomplete="organization" required></label>
+  <label><span>المنطقة التعليمية أو المديرية</span><input name="area" maxlength="60" required></label>
+  <label><span>رقم الهاتف</span><input name="phone" type="tel" inputmode="tel" dir="ltr" maxlength="20" autocomplete="tel" required></label>
+  <label class="check"><input type="checkbox" name="consent">أوافق على حفظ اسمي ومدرستي ومنطقتي ورقم هاتفي لدى إدارة المنصة مرجعاً إدارياً، مع سجل الخطط التي أنزّلها.</label>
+  <p class="note">دون موافقتك تبقى بياناتك على جهازك فقط، ويمكنك استعمال المكتبة كاملة.</p>
+  <p class="msg bad" id="regMsg" role="alert"></p>
+  <div class="row"><button class="btn" value="ok">حفظ البيانات</button><button class="btn quiet" id="regX" type="button" hidden>إلغاء</button></div>
+</form></dialog>
+<script src="config.js"></script><script src="vendor/jszip.min.js"></script><script src="vendor/pdf-lib.min.js"></script><script src="vendor/docx-preview.min.js"></script>
+<script src="assets/common.js"></script><script src="assets/app.js"></script>
+</body></html>
