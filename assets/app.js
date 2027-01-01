@@ -11,18 +11,51 @@ async function flush() {
 }
 function send(a, d = {}) { store.set('queue', [...store.get('queue', []), {a, device, ...d}].slice(-50)); return flush(); }
 
+// ---- حد السحب اليومي للجهاز: يحكم فيه الخادم، وعند تعذر الاتصال يحكم سجل الجهاز ----
+let quota = null;
+const pulls = () => store.get('pulls', []).filter(e => e[0] > Date.now() - DAY);
+function localQuota(need) {
+  const L = pulls(), sum = c => L.reduce((x, e) => e[0] > c ? x + e[1] : x, 0), left = Math.max(0, LIMIT - sum(Date.now() - DAY));
+  return {left, at: need > left ? L.map(e => e[0] + DAY).sort((a, b) => a - b).find(t => LIMIT - sum(t - DAY) >= need) || 0 : 0};
+}
+const pagesAr = n => n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : n <= 10 ? `${n} صفحات` : `${n} صفحة`;
+const pagesOfMax = LIMIT + ' صفحات', call = `<a href="tel:${OWNER}"><bdi>${OWNER}</bdi></a>`;
+function showQuota() { const q = quota || localQuota(1); $('#quota').innerHTML = `لا يمكنك سحب أكثر من <b>${pagesOfMax}</b> كل 24 ساعة من هذا الجهاز. <b>${q.left ? `المتبقي لك الآن: ${pagesAr(q.left)}` : 'لم يبق لك رصيد الآن'}</b>.`; }
+class Limit extends Error {}
+function refuse(n, q) {
+  const t = q.at && new Date(q.at).toLocaleString('ar-JO-u-nu-latn', {weekday: 'long', hour: 'numeric', minute: '2-digit'});
+  const e = new Limit('limit'); e.html = `لا يمكنك سحب أكثر من ${pagesOfMax} كل 24 ساعة. هذا الملف ${pagesAr(n)}، والمتبقي لك ${q.left ? pagesAr(q.left) : 'صفر'}.${t ? ` يمكنك تنزيله بعد ${t}.` : ''} عُد لزيارة الصفحة حينها، أو اتصل بصاحب البرنامج: ${call}`; return e;
+}
+async function take(n, d) {
+  let r = null; if (window.ABU_API) try { r = await api('take', {device, pages: n, ...d}, 20000); } catch (e) { console.warn(e); }
+  if (r) { quota = {left: r.left, at: r.at}; if (!r.allowed) { showQuota(); throw refuse(n, r); } }
+  else { const q = localQuota(n); if (n > q.left) { quota = null; showQuota(); throw refuse(n, q); } send('download', {pages: n, ...d}); }
+  store.set('pulls', [...pulls(), [Date.now(), n]]); if (!r) quota = null; showQuota();
+}
+
+// ---- مقترحات المعلمين ----
+$('#idea').onclick = () => { $('#ideaMsg').textContent = ''; $('#ideaMsg').className = 'msg'; $('#ideaOk').hidden = false; $('#ideaBox').showModal(); };
+$('#ideaX').onclick = () => $('#ideaBox').close();
+$('#ideaForm').onsubmit = async e => {
+  e.preventDefault(); const f = e.target, m = (t, c) => { $('#ideaMsg').textContent = t; $('#ideaMsg').className = 'msg ' + c; }, text = f.text.value.trim();
+  if (text.length < 5) { m('اكتب مقترحك أولاً.', 'bad'); f.text.focus(); return; }
+  $('#ideaOk').disabled = true; m('جارٍ الإرسال…', '');
+  try { await api('idea', {device, text}, 20000); f.reset(); $('#ideaOk').hidden = true; m('وصل مقترحك إلى المدير. شكراً لك.', 'good'); } catch (x) { m(x.name === 'Error' ? x.message : 'تعذر الإرسال. تحقق من الاتصال بالإنترنت وحاول مرة أخرى.', 'bad'); }
+  $('#ideaOk').disabled = false;
+};
+
 // ---- بيانات المعلم ----
 function showMe() { $('#me').innerHTML = me ? `${esc(me.teacher)} – ${esc(me.school)}<br><u>تعديل بياناتي</u>` : '<u>أدخل بياناتك</u>'; }
-function askMe() { const f = $('#regForm'); if (me) { for (const k of ['teacher', 'school', 'area', 'phone']) f[k].value = me[k] || ''; f.consent.checked = !!me.consent; } $('#regX').hidden = !me; $('#regMsg').textContent = ''; $('#reg').showModal(); }
+function askMe() { const f = $('#regForm'); if (me) { for (const k of ['teacher', 'school', 'area', 'phone', 'email']) f[k].value = me[k] || ''; f.consent.checked = !!me.consent; } $('#regX').hidden = !me; $('#regMsg').textContent = ''; $('#reg').showModal(); }
 $('#me').onclick = askMe; $('#regX').onclick = () => $('#reg').close();
 $('#reg').addEventListener('cancel', e => { if (!me) e.preventDefault(); });
 $('#regForm').onsubmit = e => {
-  e.preventDefault(); const f = e.target, v = {}; for (const k of ['teacher', 'school', 'area', 'phone']) v[k] = f[k].value.trim().replace(/\s+/g, ' ');
+  e.preventDefault(); const f = e.target, v = {}; for (const k of ['teacher', 'school', 'area', 'phone', 'email']) v[k] = f[k].value.trim().replace(/\s+/g, ' ');
   v.phone = latin(v.phone).replace(/[\s()-]/g, ''); v.consent = f.consent.checked;
-  const bad = !v.teacher ? ['teacher', 'اكتب اسم المعلم.'] : !v.school ? ['school', 'اكتب اسم المدرسة.'] : !v.area ? ['area', 'اكتب المنطقة التعليمية أو المديرية.'] : !/^\+?\d{9,15}$/.test(v.phone) ? ['phone', 'رقم الهاتف غير مكتمل. مثال: 0791234567'] : null;
+  const bad = !v.teacher ? ['teacher', 'اكتب اسم المعلم.'] : !v.school ? ['school', 'اكتب اسم المدرسة.'] : !v.area ? ['area', 'اكتب المنطقة التعليمية أو المديرية.'] : !/^\+?\d{9,15}$/.test(v.phone) ? ['phone', 'رقم الهاتف غير مكتمل. مثال: 0791234567'] : v.email && !/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(v.email) ? ['email', 'البريد الإلكتروني غير صحيح. صححه أو اتركه فارغاً.'] : null;
   if (bad) { $('#regMsg').textContent = bad[1]; f[bad[0]].focus(); return; }
   const had = me && me.consent; me = v; store.set('me', me); showMe(); $('#reg').close();
-  if (v.consent) send('register', {teacher: v.teacher, school: v.school, area: v.area, phone: v.phone, consent: true}); else if (had) send('forget');
+  if (v.consent) send('register', {teacher: v.teacher, school: v.school, area: v.area, phone: v.phone, email: v.email, consent: true}); else if (had) send('forget');
   if (sel.plan) preview();
 };
 
@@ -69,7 +102,7 @@ async function preview() {
   const p = current, my = ++run; if (!p) return; const box = $('#pages'), en = /[A-Za-z]/.test(p.title) && !/[\u0600-\u06ff]/.test(p.title);
   $('#title').textContent = p.kind === 'day' ? p.title : `الخطة الفصلية – ${p.s}`; $('#title').dir = en ? 'ltr' : 'rtl';
   $('#where').textContent = [`الصف ${GRADES[p.g - 1]}`, p.s, TERMS[p.t], p.kind === 'day' ? `الوحدة ${p.u}، الدرس ${p.l}` : sel.year].join(' – ');
-  $('#dayBox').hidden = p.kind === 'term'; const noPdf = p.x && !p.x.pdf; const un = unitPlans(p).length; $('#unit').hidden = un < 2; $('#unit').textContent = `تنزيل الوحدة كاملة للطباعة – PDF (${un === 2 ? "درسان" : un > 10 ? un + " درساً" : un + " دروس"})`; $('#pdfOpt').hidden = noPdf; if (noPdf) $('[name=fmt][value=docx]').checked = true;
+  $('#dayBox').hidden = p.kind === 'term'; const noPdf = p.x && !p.x.pdf; const U = unitPlans(p), un = U.length, up = U.reduce((a, q) => a + q.n, 0); $('#unit').hidden = un < 2 || up > LIMIT; $('#unitNo').hidden = un < 2 || up <= LIMIT; $('#unitNo').textContent = `الوحدة كاملة ${pagesAr(up)}، أي أكثر من الحد اليومي. نزّل دروسها درساً درساً.`; showQuota(); $('#unit').textContent = `تنزيل الوحدة كاملة للطباعة – PDF (${un === 2 ? "درسان" : un > 10 ? un + " درساً" : un + " دروس"})`; $('#pdfOpt').hidden = noPdf; if (noPdf) $('[name=fmt][value=docx]').checked = true;
   if (!$('#msg').dataset.keep) say(''); delete $('#msg').dataset.keep; box.setAttribute('aria-busy', 'true');
   try {
     if (noPdf) { const b = await fillDocx(await planFile(p, 'docx'), values(p)); if (my !== run) return; box.innerHTML = ''; await docx.renderAsync(new Blob([b]), box, null, {inWrapper: false}); return; }
@@ -94,27 +127,28 @@ function saveFile(out, fmt, n) {
 }
 async function busy(f) {
   if (!me) return askMe(); const B = [$('#dl'), $('#unit')]; B.forEach(b => b.disabled = true); say('جارٍ تجهيز الملف…');
-  try { await f(); } catch (e) { console.error(e); say('تعذر تنزيل الخطة. تحقق من الاتصال بالإنترنت وحاول مرة أخرى.', 'bad'); }
+  try { await f(); } catch (e) { if (e instanceof Limit) { say('', 'bad'); $('#msg').innerHTML = e.html; } else { console.error(e); say('تعذر تنزيل الخطة. تحقق من الاتصال بالإنترنت وحاول مرة أخرى.', 'bad'); } }
   B.forEach(b => b.disabled = false);
 }
+// عدد الصفحات: من الفهرس، أو من ملف PDF، وملف Word الذي أضافه المدير دون PDF يُحسب صفحة واحدة
+async function pageCount(p) { if (p.kind === 'day' && p.n) return p.n; const b = p.x && !p.x.pdf ? null : await planFile(p, 'pdf'); return b ? (await PDFLib.PDFDocument.load(b)).getPageCount() : 1; }
 const place = p => `${p.s} – ${GRADES[p.g - 1]} – ${TERMS[p.t]}`;
 $('#dl').onclick = () => { const p = current, fmt = $('[name=fmt]:checked').value, v = p && values(p); if (p) busy(async () => {
-  saveFile(fmt === 'docx' ? await fillDocx(await planFile(p, 'docx'), v) : await fillPdf(await planFile(p, 'pdf'), v, p), fmt, fileName(p, fmt));
-  send('download', {plan: p.id, title: `${p.kind === 'day' ? p.title : 'الخطة الفصلية'} – ${place(p)}`, fmt});
+  const out = fmt === 'docx' ? await fillDocx(await planFile(p, 'docx'), v) : await fillPdf(await planFile(p, 'pdf'), v, p);
+  await take(await pageCount(p), {plan: p.id, title: `${p.kind === 'day' ? p.title : 'الخطة الفصلية'} – ${place(p)}`, fmt}); saveFile(out, fmt, fileName(p, fmt));
 }); };
 // الوحدة كاملة: خطط دروسها بالترتيب في ملف PDF واحد للطباعة
 const unitPlans = p => p.kind !== 'day' ? [] : LIB.filter(q => q.kind === 'day' && !q.hidden && q.g === p.g && q.s === p.s && q.t === p.t && q.u === p.u && !(q.x && !q.x.pdf)).sort((a, b) => a.l - b.l);
 $('#unit').onclick = () => { const p = current, L = p ? unitPlans(p) : []; if (L.length) busy(async () => {
   const O = await PDFLib.PDFDocument.create();
   for (const [i, q] of L.entries()) { say(`جارٍ تجهيز الدرس ${i + 1} من ${L.length}…`); const D = await PDFLib.PDFDocument.load(await fillPdf(await planFile(q, 'pdf'), {...values(q), day: ''}, q)); for (const g of await O.copyPages(D, D.getPageIndices())) O.addPage(g); }
-  saveFile(await O.save(), 'pdf', fileName(p, 'pdf').replace(/_الدرس_\d+/, '_كاملة'));
-  send('download', {plan: p.id.replace(/-\d+$/, ''), title: `الوحدة ${p.u} كاملة – ${place(p)}`, fmt: 'pdf'});
+  const out = await O.save(); await take(O.getPageCount(), {plan: p.id.replace(/-\d+$/, ''), title: `الوحدة ${p.u} كاملة – ${place(p)}`, fmt: 'pdf'}); saveFile(out, 'pdf', fileName(p, 'pdf').replace(/_الدرس_\d+/, '_كاملة'));
 }); };
 
 (async () => {
   showMe(); if (!me) askMe();
   const n = new Date(), y = n.getFullYear() - (n.getMonth() < 6 ? 1 : 0);
-  try { const r = await loadLibrary(); LIB = r.plans; YEARS = r.years.length ? r.years : [`${y}/${y + 1}`, `${y + 1}/${y + 2}`]; draw(); }
+  try { const r = await loadLibrary(device); LIB = r.plans; quota = r.quota || null; $('#idea').hidden = $('#emailBox').hidden = !(r.v >= 2); YEARS = r.years.length ? r.years : [`${y}/${y + 1}`, `${y + 1}/${y + 2}`]; draw(); }
   catch (e) { console.error(e); $('#steps').innerHTML = '<p>تعذر فتح المكتبة. تحقق من الاتصال بالإنترنت ثم حدّث الصفحة.</p>'; }
   const today = n.toDateString(); if (store.get('visit') !== today) { store.set('visit', today); send('visit'); } else flush();
 })();

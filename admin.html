@@ -1,16 +1,17 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>لوحة المدير – أبو هواش</title><link rel="stylesheet" href="assets/style.css"><link rel="icon" href="assets/tatreez.svg"></head>
+<title>لوحة المدير – أبو هواش</title><link rel="stylesheet" href="assets/style.css?v=2"><link rel="icon" href="assets/tatreez.svg"></head>
 <body>
 <header class="top"><div class="wrap"><div class="brand"><b>أبو هواش</b><span>لوحة المدير</span></div><button class="btn quiet" id="out" type="button" hidden>خروج</button></div><div class="band" aria-hidden="true"></div></header>
 <main class="wrap">
 <form class="gate" id="gate"><label><span>الرقم السري</span><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label><button class="btn">دخول</button><p class="msg bad" id="gmsg" role="alert"></p></form>
 <div id="desk" hidden>
-  <div class="tabs" id="tabs"><button data-t="stats">النشاط</button><button data-t="people">المعلمون</button><button data-t="lib">المكتبة</button><button data-t="edit">إضافة خطة</button><button data-t="set">الإعدادات</button></div>
+  <div class="tabs" id="tabs"><button data-t="stats">النشاط</button><button data-t="people">المعلمون</button><button data-t="ideas" id="ideasTab" hidden>المقترحات</button><button data-t="lib">المكتبة</button><button data-t="edit">إضافة خطة</button><button data-t="set">الإعدادات</button></div>
   <p class="msg" id="msg" role="status"></p>
   <section data-p="stats"><div class="nums" id="nums"></div><div class="two"><div><h3>آخر 14 يوماً فيها نشاط</h3><div class="scroll" id="days"></div></div><div><h3>الخطط الأكثر تنزيلاً</h3><div class="scroll" id="topp"></div></div></div><h3>آخر الأنشطة</h3><div class="scroll" id="recent"></div></section>
   <section data-p="people"><div class="row" style="margin-bottom:14px"><input id="q" placeholder="ابحث بالاسم أو المدرسة أو الهاتف" style="flex:1 1 260px;width:auto"><button class="btn quiet" id="csv" type="button">تنزيل القائمة Excel</button></div><div class="scroll" id="people"></div></section>
+  <section data-p="ideas"><div class="scroll" id="ideas"></div></section>
   <section data-p="lib"><div class="opts" id="flt"><label><span>النوع</span><select id="fk"><option value="day">يومية</option><option value="term">فصلية</option></select></label><label><span>الصف</span><select id="fg"></select></label><label><span>المادة</span><select id="fs"></select></label><label><span>الفصل</span><select id="ft"><option value="1">الأول</option><option value="2">الثاني</option></select></label></div><div class="row" style="margin-bottom:14px"><button class="btn quiet" id="hideAll" type="button">إخفاء كل المعروض</button><button class="btn quiet" id="showAll" type="button">إظهار كل المعروض</button></div><div class="scroll" id="libt"></div></section>
   <section data-p="edit"><h3 id="eh">إضافة خطة جديدة</h3><form class="form" id="ef">
     <label><span>النوع</span><select name="kind"><option value="day">خطة يومية</option><option value="term">خطة فصلية</option></select></label>
@@ -24,5 +25,5 @@
     <div class="row full"><button class="btn" id="es">حفظ الخطة</button><button class="btn quiet" id="ex" type="button" hidden>إلغاء التعديل</button></div></form></section>
   <section data-p="set"><form class="form" id="yf"><label class="full"><span>الأعوام الدراسية المتاحة، يفصل بينها فاصلة. مثال: 2026/2027، 2027/2028</span><input name="y" dir="ltr"></label><button class="btn">حفظ الأعوام</button></form><h3>نسخة احتياطية</h3><p>ملف JSON فيه المعلمون والأنشطة وعدد التنزيلات والخطط المضافة والمخفية. فيه أرقام هواتف، فاحفظه في مكان خاص.</p><button class="btn quiet" id="bak" type="button">تنزيل نسخة JSON</button><h3>تغيير الرقم السري</h3><form class="form" id="pf"><label><span>الرقم الجديد (6 إلى 12 رقماً)</span><input name="pin" type="password" inputmode="numeric" autocomplete="new-password"></label><label><span>أعد كتابته</span><input name="pin2" type="password" inputmode="numeric" autocomplete="new-password"></label><button class="btn full">حفظ الرقم</button></form></section>
 </div></main>
-<script src="config.js"></script><script src="assets/common.js"></script><script src="assets/admin.js"></script>
+<script src="config.js"></script><script src="assets/common.js?v=2"></script><script src="assets/admin.js?v=2"></script>
 </body></html>

@@ -6,10 +6,13 @@ const TERMS = ['', 'الفصل الأول', 'الفصل الثاني'];
 const latin = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const store = {get(k, d) { try { return JSON.parse(localStorage.getItem('abu_' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('abu_' + k, JSON.stringify(v)); } catch {} }};
 
+// ---- حد السحب: صفحات لكل جهاز خلال 24 ساعة (والقيمة نفسها في Code.gs) ----
+const LIMIT = 10, DAY = 864e5, OWNER = '0795828339';
+
 // ---- الاتصال بقاعدة البيانات ----
-async function api(a, data = {}) {
+async function api(a, data = {}, ms = 0) {
   if (!window.ABU_API) throw new Error('لم يُضبط رابط قاعدة البيانات بعد');
-  const r = await fetch(window.ABU_API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({a, ...data})});
+  const r = await fetch(window.ABU_API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({a, ...data}), ...(ms && AbortSignal.timeout ? {signal: AbortSignal.timeout(ms)} : {})});
   const j = await r.json();
   if (!j.ok) { const e = new Error(j.error || 'تعذر تنفيذ الطلب'); e.code = j.code; throw e; }
   return j;
@@ -36,11 +39,11 @@ function merge(plans, r) {
   for (const p of L) p.hidden = hid.has(p.id);
   return L.sort((a, b) => a.g - b.g || a.t - b.t || (a.u || 0) - (b.u || 0) || (a.l || 0) - (b.l || 0));
 }
-async function loadLibrary() {
+async function loadLibrary(device) {
   const ix = await (await fetch('library/index.json', {cache: 'no-cache'})).json();
   let r = store.get('lib', {});
-  if (window.ABU_API) try { r = await api('lib'); store.set('lib', {hidden: r.hidden, extra: r.extra, years: r.years}); } catch {}
-  return {plans: merge(flatten(ix), r), years: r.years || []};
+  if (window.ABU_API) try { r = await api('lib', {device}); store.set('lib', {hidden: r.hidden, extra: r.extra, years: r.years}); } catch {}
+  return {plans: merge(flatten(ix), r), years: r.years || [], v: r.v, quota: r.quota};
 }
 const cache = new Map();
 async function planFile(p, kind) {  // kind: docx | pdf
