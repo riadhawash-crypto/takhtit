@@ -118,7 +118,7 @@ const say = (t, c = '') => { $('#msg').textContent = t; $('#msg').className = 'm
 let tm; for (const i of ['#section', '#day']) $(i).oninput = () => { clearTimeout(tm); tm = setTimeout(preview, 500); };
 const short = s => s.replace(/^(اللغة|التربية) /, '').replace(/^ال/, '');
 function fileName(p, ext) {
-  const a = ['أبو_هواش_خطة', p.kind === 'day' ? 'يومية' : 'فصلية', short(p.s), GRADES[p.g - 1], TERMS[p.t]]; if (p.kind === 'day') a.push(`الوحدة_${p.u}_الدرس_${p.l}`);
+  const a = ['ابن_النديم_خطة', p.kind === 'day' ? 'يومية' : 'فصلية', short(p.s), GRADES[p.g - 1], TERMS[p.t]]; if (p.kind === 'day') a.push(`الوحدة_${p.u}_الدرس_${p.l}`);
   return a.join('_').replace(/[\s\\/:*?"<>|]+/g, '_') + '.' + ext;
 }
 function saveFile(out, fmt, n) {

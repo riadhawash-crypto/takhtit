@@ -1,5 +1,5 @@
 /**
- * أبو هواش – قاعدة البيانات ولوحة المدير (Google Apps Script)
+ * ابن النديم – قاعدة البيانات ولوحة المدير (Google Apps Script)
  * تُحفظ البيانات في جدول Google Sheets خاص بك، والملفات المضافة في مجلد خاص على Google Drive.
  * الرقم السري لا يُكتب هنا: ضعه في Project Settings ← Script properties باسم ADMIN_PIN
  */
@@ -16,8 +16,8 @@ function props_() { return PropertiesService.getScriptProperties(); }
 /** شغّل هذه الدالة مرة واحدة: تنشئ الجدول والمجلد وتطلب الإذن */
 function setup() {
   var p = props_();
-  if (!p.getProperty('SHEET')) p.setProperty('SHEET', SpreadsheetApp.create('أبو هواش – بيانات المنصة').getId());
-  if (!p.getProperty('FOLDER')) p.setProperty('FOLDER', DriveApp.createFolder('أبو هواش – ملفات الخطط المضافة').getId());
+  if (!p.getProperty('SHEET')) p.setProperty('SHEET', SpreadsheetApp.create('ابن النديم – بيانات المنصة').getId());
+  if (!p.getProperty('FOLDER')) p.setProperty('FOLDER', DriveApp.createFolder('ابن النديم – ملفات الخطط المضافة').getId());
   for (var k in TABS) tab_(k);
   Logger.log(p.getProperty('ADMIN_PIN') ? 'تم الإعداد. الرقم السري موجود.' : 'تم الإعداد. بقي أن تضيف ADMIN_PIN في Script properties.');
 }
@@ -44,7 +44,7 @@ function put_(k, o, row) {
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function fail_(m, code) { var e = new Error(m); e.code = code; throw e; }
 
-function doGet() { return out_({ok: true, name: 'أبو هواش'}); }
+function doGet() { return out_({ok: true, name: 'ابن النديم'}); }
 function doPost(e) {
   try {
     var d = JSON.parse(e.postData.contents), f = PUBLIC[d.a];
