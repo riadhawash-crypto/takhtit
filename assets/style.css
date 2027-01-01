@@ -89,3 +89,5 @@ textarea{font:inherit;color:inherit;width:100%;padding:9px 12px;border:1px solid
 .quota{margin:12px 0 0;padding:10px 14px;background:var(--mist);border-radius:8px}
 .msg a{color:inherit}
 @media print{.pages{display:none}}
+
+.tel{font-weight:700;color:inherit;white-space:nowrap}

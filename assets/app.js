@@ -20,7 +20,7 @@ function localQuota(need) {
 }
 const pagesAr = n => n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : n <= 10 ? `${n} صفحات` : `${n} صفحة`;
 const pagesOfMax = LIMIT + ' صفحات', call = `<a href="tel:${OWNER}"><bdi>${OWNER}</bdi></a>`;
-function showQuota() { const q = quota || localQuota(1); $('#quota').innerHTML = `لا يمكنك سحب أكثر من <b>${pagesOfMax}</b> كل 24 ساعة من هذا الجهاز. <b>${q.left ? `المتبقي لك الآن: ${pagesAr(q.left)}` : 'لم يبق لك رصيد الآن'}</b>.`; }
+function showQuota() { const q = quota || localQuota(1); $('#quota').innerHTML = `لا يمكنك سحب أكثر من <b>${pagesOfMax}</b> كل 24 ساعة من هذا الجهاز. <b>${q.left ? `المتبقي لك الآن: ${pagesAr(q.left)}` : 'لم يبق لك رصيد الآن'}</b>.<br>لسحب المزيد اتصل مع صاحب البرنامج: <a class="tel" href="tel:+962${OWNER.slice(1)}" dir="ltr">${OWNER}</a>`; }
 class Limit extends Error {}
 function refuse(n, q) {
   const t = q.at && new Date(q.at).toLocaleString('ar-JO-u-nu-latn', {weekday: 'long', hour: 'numeric', minute: '2-digit'});
